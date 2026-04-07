@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Markdown review panel styles ──────────────────────────────────────────────── */
+.review-content {
+  @apply text-gray-200 leading-relaxed text-sm;
+}
+
+.review-content h1,
+.review-content h2,
+.review-content h3,
+.review-content h4 {
+  @apply font-semibold text-blue-400 mt-5 mb-2;
+}
+.review-content h1 { @apply text-xl; }
+.review-content h2 { @apply text-lg; }
+.review-content h3 { @apply text-base; }
+
+.review-content p { @apply mb-3; }
+
+.review-content ul,
+.review-content ol {
+  @apply pl-5 mb-3 space-y-1;
+}
+.review-content ul { @apply list-disc; }
+.review-content ol { @apply list-decimal; }
+
+.review-content code {
+  @apply bg-gray-800 text-green-400 px-1.5 py-0.5 rounded text-xs font-mono;
+}
+
+.review-content pre {
+  @apply bg-gray-900 rounded-lg p-4 overflow-x-auto mb-4 border border-gray-700;
+}
+.review-content pre code {
+  @apply bg-transparent text-gray-300 px-0 py-0 text-xs;
+}
+
+.review-content blockquote {
+  @apply border-l-4 border-blue-500 pl-4 italic text-gray-400 my-3;
+}
+
+.review-content table {
+  @apply w-full text-sm mb-4 border-collapse;
+}
+.review-content th {
+  @apply bg-gray-800 text-gray-300 px-3 py-2 text-left border border-gray-700;
+}
+.review-content td {
+  @apply px-3 py-2 border border-gray-700;
+}
+
+.review-content a {
+  @apply text-blue-400 underline hover:text-blue-300;
+}
+
+.review-content hr {
+  @apply border-gray-700 my-4;
+}
+
+/* ── Custom scrollbar ────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #484f58; }
