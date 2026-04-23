@@ -10,7 +10,6 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "0.2.48",
     "@monaco-editor/react": "^4.6.0",
     "axios": "^1.7.9",
     "react": "^18.3.1",

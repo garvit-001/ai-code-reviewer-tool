@@ -1,6 +1,6 @@
 # AI Code Reviewer
 
-A full-stack web application that provides AI-powered code review using an LLM via OpenRouter. Users register, paste or type code into a Monaco editor, and receive structured review feedback covering bugs, security, performance, and readability — all persisted per user in a database.
+A full-stack web application that provides AI-powered code review using an LLM via OpenAI or OpenRouter. Users register, paste or type code into a Monaco editor, and receive structured review feedback covering bugs, security, performance, and readability — all persisted per user in a database.
 
 ---
 
@@ -9,9 +9,9 @@ A full-stack web application that provides AI-powered code review using an LLM v
 | Layer     | Technology                                      |
 |-----------|-------------------------------------------------|
 | Frontend  | React 18, Vite, Monaco Editor, Tailwind CSS     |
-| Backend   | Python 3.12, FastAPI, SQLAlchemy, SQLite        |
+| Backend   | Python 3.11, FastAPI, SQLAlchemy, SQLite        |
 | Auth      | JWT (python-jose), bcrypt password hashing      |
-| LLM       | WebLLM — runs Sakana AI's `TinySwallow-1.5B` (TAID-distilled SLM) in the browser via WebGPU |
+| LLM       | OpenAI API — or any OpenRouter-compatible model |
 | Database  | SQLite (swappable to PostgreSQL via env var)    |
 
 ---
@@ -31,7 +31,7 @@ project-ai/
 │   │   ├── auth.py           # /api/auth/register, /login, /me
 │   │   ├── reviews.py        # /api/reviews/ — LLM code review
 │   │   └── history.py        # /api/history/ — session listing and detail
-│   ├── .env                  # Environment variables (not committed)
+│   ├── .env.example          # Environment variable template
 │   └── requirements.txt      # Python dependencies
 └── frontend/
     ├── src/
@@ -50,23 +50,21 @@ project-ai/
 
 - **User Authentication** — Register, login, logout with JWT tokens persisted in localStorage
 - **Monaco Code Editor** — Syntax highlighting, language selection, 50,000-character limit
-- **In-Browser AI Review** — LLM runs entirely via WebGPU using WebLLM — no API key needed, works offline after first load
-- **Streaming Output** — Review tokens stream into the panel in real time as the model generates them
+- **Server-Side AI Review** — Code is sent to the backend which calls the LLM API and returns the review
 - **Markdown Rendering** — Review output rendered with syntax-highlighted code blocks
 - **Chat History** — All sessions saved to SQLite, browsable in the sidebar
 - **Loading State** — Spinner and disabled controls while the LLM is generating
 - **Keyboard Shortcut** — `Ctrl+Enter` / `Cmd+Enter` triggers a review
 - **Protected Routes** — `/app` redirects to login if unauthenticated
-- **Error Handling** — Inline error messages for API failures, validation errors, and rate limits
+- **Error Handling** — Inline error messages for API failures and validation errors
 
 ---
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - Node.js 18+
-- Chrome 113+ or Edge 113+ (WebGPU required)
-- Dedicated GPU with at least 4 GB VRAM (NVIDIA or AMD) — TinySwallow-1.5B will not load on integrated graphics
+- An OpenAI API key **or** an OpenRouter API key (free tier available)
 
 ---
 
@@ -88,12 +86,20 @@ pip install -r requirements.txt
 Copy `.env.example` to `.env` and fill in your values:
 
 ```env
-OPENROUTER_API_KEY=your_key_here
-LLM_MODEL=openrouter/free
+# OpenAI key — or an OpenRouter key (sk-or-v1-...)
+OPENAI_API_KEY=sk-...
+
+# Model to use:
+#   OpenAI:     gpt-4o-mini, gpt-4o
+#   OpenRouter: minimax/minimax-m2.5:free, google/gemma-3-27b-it:free
+OPENAI_MODEL=gpt-4o-mini
+
 SECRET_KEY=your_random_secret
 DATABASE_URL=sqlite:///./code_review.db
 ALLOWED_ORIGINS=http://localhost:5173
 ```
+
+> **Using OpenRouter?** The backend auto-detects `sk-or-v1-` keys and routes requests to `https://openrouter.ai/api/v1`. Browse free models at https://openrouter.ai/models.
 
 Start the server:
 
@@ -117,12 +123,14 @@ Open `http://localhost:5173`
 
 ## Environment Variables
 
-| Variable                    | Description                                  | Default                        |
-|-----------------------------|----------------------------------------------|--------------------------------|
-| `SECRET_KEY`                | JWT signing secret                           | required in production         |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT lifetime in minutes                    | `1440` (24 h)                  |
-| `DATABASE_URL`              | SQLAlchemy DB URL                            | `sqlite:///./code_review.db`   |
-| `ALLOWED_ORIGINS`           | Comma-separated CORS origins                 | `http://localhost:5173`        |
+| Variable                      | Description                                  | Default                        |
+|-------------------------------|----------------------------------------------|--------------------------------|
+| `OPENAI_API_KEY`              | OpenAI or OpenRouter API key                 | required                       |
+| `OPENAI_MODEL`                | Model ID to use for reviews                  | `gpt-4o-mini`                  |
+| `SECRET_KEY`                  | JWT signing secret                           | required in production         |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT lifetime in minutes                      | `1440` (24 h)                  |
+| `DATABASE_URL`                | SQLAlchemy DB URL                            | `sqlite:///./code_review.db`   |
+| `ALLOWED_ORIGINS`             | Comma-separated CORS origins                 | `http://localhost:5173`        |
 
 ---
 

@@ -51,7 +51,6 @@ class Token(BaseModel):
 class ReviewRequest(BaseModel):
     code: str
     language: str = "auto"
-    review: str                        # generated client-side by WebLLM
     session_id: Optional[int] = None  # append to existing session when provided
 
     @field_validator("code")
